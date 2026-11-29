@@ -1,8 +1,30 @@
-AGENTS.md
-reference
-.idea
+# Python (сохранено в ветке python)
 .venv
-output.wav
-main.spec
-build
-dist
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Tauri
+src-tauri/
+target/
+**/*.rs.lock
+Cargo.lock
+
+# Build outputs
+build/
+dist/
+*.spec
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
