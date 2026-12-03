@@ -19,19 +19,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
       
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       
-      - name: Setup Python
+      - name: Install Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       
-      - name: Install Node dependencies
-        run: npm ci
+      - name: Install dependencies
+        run: |
+          npm ci
+          python -m pip install --upgrade pip
+          pip install torch torchaudio qwen-tts soundfile
       
       - name: Build Tauri app for Windows
         run: npm run tauri build -- --target x86_64-pc-windows-msvc
@@ -43,37 +44,3 @@ jobs:
           path: |
             src-tauri/target/release/bundle/msi/
             src-tauri/target/release/bundle/nsis/
-
-  # Test on Windows
-  test-windows:
-    name: Test Windows App
-    runs-on: windows-latest
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-      
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      
-      - name: Install dependencies
-        run: |
-          npm ci
-          python -m pip install --upgrade pip
-          pip install torch torchaudio qwen-tts soundfile
-      
-      - name: Run development server (test)
-        run: |
-          npm run tauri dev

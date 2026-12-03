@@ -22,7 +22,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       
-      - name: Setup Python
+      - name: Install Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -34,9 +34,6 @@ jobs:
           pip install torch torchaudio qwen-tts soundfile
       
       - name: Build Windows MSI
-        run: npm run tauri build -- --target x86_64-pc-windows-msvc
-      
-      - name: Build Windows NSIS
         run: npm run tauri build -- --target x86_64-pc-windows-msvc
       
       - name: Upload artifacts to release
@@ -64,7 +61,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       
-      - name: Setup Python
+      - name: Install Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -103,7 +100,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       
-      - name: Setup Python
+      - name: Install Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'

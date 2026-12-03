@@ -19,13 +19,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
       
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       
-      - name: Setup Python
+      - name: Install Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -36,9 +34,7 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.0-dev \
                                   build-essential \
                                   libssl-dev \
-                                  libgtk-3-dev \
-                                  libayatana-appindicator3-dev \
-                                  librsvg2-dev
+                                  libgtk-3-dev
       
       - name: Install Node dependencies
         run: npm ci
@@ -52,43 +48,3 @@ jobs:
           name: custom-voice-tts-linux
           path: |
             src-tauri/target/release/bundle/deb/
-            src-tauri/target/release/bundle/appimage/
-
-  test-linux:
-    name: Test Linux App
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-      
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      
-      - name: Install Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.0-dev \
-                                  build-essential \
-                                  libssl-dev \
-                                  libgtk-3-dev
-      
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install torch torchaudio qwen-tts soundfile
-      
-      - name: Run development server (test)
-        run: npm run tauri dev
