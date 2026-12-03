@@ -23,15 +23,21 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       
-      - name: Install Python
+      - name: Install macOS dependencies
+        run: |
+          xcode-select --install
+          brew install ffmpeg
+      
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       
-      - name: Install dependencies
+      - name: Install Node dependencies
+        run: npm ci
+      
+      - name: Install Python dependencies
         run: |
-          npm ci
-          brew install ffmpeg
           python -m pip install --upgrade pip
           pip install torch torchaudio qwen-tts soundfile
       
