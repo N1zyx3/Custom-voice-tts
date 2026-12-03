@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release-windows:
+    name: Release Windows
+    runs-on: windows-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          npm ci
+          python -m pip install --upgrade pip
+          pip install torch torchaudio qwen-tts soundfile
+      
+      - name: Build Windows MSI
+        run: npm run tauri build -- --target x86_64-pc-windows-msvc
+      
+      - name: Build Windows NSIS
+        run: npm run tauri build -- --target x86_64-pc-windows-msvc
+      
+      - name: Upload artifacts to release
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: src-tauri/target/release/bundle/msi/*.msi
+          asset_name: custom-voice-tts-windows-setup.exe
+          tag: ${{ github.ref }}
+          overwrite: true
+
+  release-macos:
+    name: Release macOS
+    runs-on: macos-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          npm ci
+          python -m pip install --upgrade pip
+          pip install torch torchaudio qwen-tts soundfile
+      
+      - name: Build macOS Universal
+        run: npm run tauri build -- --target x86_64-apple-darwin
+      
+      - name: Upload artifacts to release
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: src-tauri/target/release/bundle/dmg/*.dmg
+          asset_name: custom-voice-tts-macos.dmg
+          tag: ${{ github.ref }}
+          overwrite: true
+
+  release-linux:
+    name: Release Linux
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.0-dev \
+                                  build-essential \
+                                  libssl-dev \
+                                  libgtk-3-dev
+      
+      - name: Install Node dependencies
+        run: npm ci
+      
+      - name: Build Linux AppImage
+        run: npm run tauri build -- --target x86_64-unknown-linux-gnu
+      
+      - name: Upload artifacts to release
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: src-tauri/target/release/bundle/appimage/*.AppImage
+          asset_name: custom-voice-tts-linux.AppImage
+          tag: ${{ github.ref }}
+          overwrite: true

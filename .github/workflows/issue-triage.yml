@@ -1,0 +1,48 @@
+name: Issue Triage
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  triage:
+    name: Auto-label Issues/PRs
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Check for documentation issues
+        uses: actions-ecosystem/action-add-labels@v1
+        if: github.event.issue.body == '' || github.event.issue.title =~ /help\s+me|how\s+to/
+        with:
+          labels: 'documentation'
+
+      - name: Check for bug reports
+        uses: actions-ecosystem/action-add-labels@v1
+        if: github.event.issue.body == '' || github.event.issue.title =~ /bug|error|broken|not\s+working/
+        with:
+          labels: 'bug', 'needs triage'
+
+      - name: Check for feature requests
+        uses: actions-ecosystem/action-add-labels@v1
+        if: github.event.issue.body == '' || github.event.issue.title =~ /feature|idea|enhancement/
+        with:
+          labels: 'enhancement', 'needs triage'
+
+      - name: Check for questions
+        uses: actions-ecosystem/action-add-labels@v1
+        if: github.event.issue.body == '' || github.event.issue.title =~ /question|how\s+to|help/
+        with:
+          labels: 'question', 'needs triage'
+
+  notify-maintainers:
+    name: Notify Maintainers
+    runs-on: ubuntu-latest
+    needs: triage
+    
+    steps:
+      - name: Check if notification needed
+        run: |
+          echo "Issue/PR has been auto-labeled"
+          echo "Maintainers will be notified via GitHub notifications"

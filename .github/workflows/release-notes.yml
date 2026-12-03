@@ -1,0 +1,26 @@
+name: Release Notes
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  generate-release-notes:
+    name: Generate Release Notes
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Create release notes
+        run: |
+          echo "## Release Notes" >> $GITHUB_ENV
+          echo "" >> $GITHUB_ENV
+          echo "Version: ${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
+          echo "" >> $GITHUB_ENV
+          echo "### Features" >> $GITHUB_ENV
+          echo "- Tauri + Rust backend implementation" >> $GITHUB_ENV
+          echo "- Vue 3 frontend with modern UI" >> $GITHUB_ENV
+          echo "- Python bridge for Qwen3-TTS integration" >> $GITHUB_ENV
+          echo "- Cross-platform support (Windows, macOS, Linux)" >> $GITHUB_ENV

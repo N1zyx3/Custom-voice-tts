@@ -1,0 +1,71 @@
+name: Bug Report
+description: Create a report to help us improve
+title: "[Bug] "
+
+body:
+  - type: markdown
+    attributes:
+      content: |
+        Thank you for reporting a bug! Please fill out the form below to help us resolve it.
+  
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: What version of Custom Voice TTS are you using?
+      placeholder: e.g., 1.0.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Please describe the bug in detail
+      placeholder: Tell us what happened...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Steps to reproduce the behavior
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. Scroll down to '...'
+        4. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What actually happened?
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating System
+      description: Which OS are you using?
+      placeholder: Windows 10, macOS 12.6, Ubuntu 22.04, etc.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs/Screenshots
+      description: If applicable, add logs or screenshots to help explain your problem

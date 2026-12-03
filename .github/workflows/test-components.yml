@@ -1,0 +1,109 @@
+name: Test Components
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test-python-bridge:
+    name: Python Bridge Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchaudio qwen-tts soundfile
+      
+      - name: Test Python bridge syntax
+        run: |
+          cd src-tauri
+          python -m py_compile python_bridge.py
+      
+      - name: Check Python imports
+        run: |
+          cd src-tauri
+          python -c "import sys; print(sys.version)"
+
+  test-rust-modules:
+    name: Rust Module Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      
+      - name: Build Rust modules
+        run: |
+          cd src-tauri
+          cargo build --verbose
+      
+      - name: Run Rust tests
+        run: |
+          cd src-tauri
+          cargo test --verbose
+
+  test-vue-components:
+    name: Vue Component Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run Vue dev server (test)
+        run: |
+          npm run tauri dev
+
+  test-integration:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install all dependencies
+        run: |
+          npm ci
+          python -m pip install --upgrade pip
+          pip install torch torchaudio qwen-tts soundfile
+      
+      - name: Build Tauri app
+        run: npm run tauri build

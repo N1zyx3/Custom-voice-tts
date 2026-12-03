@@ -1,0 +1,29 @@
+name: Issue/PR Templates
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - '.github/ISSUE_TEMPLATE/*.md'
+
+jobs:
+  check-templates:
+    name: Check Template Files
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Verify PR template
+        run: |
+          if [ -f .github/PULL_REQUEST_TEMPLATE.md ]; then
+            echo "✅ PR Template exists"
+          else
+            echo "❌ PR Template missing"
+          fi
+      
+      - name: Verify issue templates
+        run: |
+          ls -la .github/ISSUE_TEMPLATE/ || echo "No issue templates found"

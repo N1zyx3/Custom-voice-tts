@@ -1,0 +1,46 @@
+name: Documentation Update
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'README.md'
+      - 'MIGRATION_PLAN.md'
+      - '.github/workflows/docs-update.yml'
+
+jobs:
+  update-docs:
+    name: Sync Documentation
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Generate documentation
+        run: |
+          echo "Documentation is already in README.md and MIGRATION_PLAN.md"
+          echo "Files are kept manually for better control"
+
+  notify-docs:
+    name: Notify Documentation Status
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Check documentation files
+        run: |
+          if [ -f README.md ] && [ -f MIGRATION_PLAN.md ]; then
+            echo "✅ Documentation files are present"
+            ls -la README.md MIGRATION_PLAN.md
+          else
+            echo "❌ Missing documentation files"
+            exit 1
+          fi

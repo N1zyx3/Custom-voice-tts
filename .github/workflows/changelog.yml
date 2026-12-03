@@ -1,0 +1,37 @@
+name: Changelog
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  generate-changelog:
+    name: Generate Changelog
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Get latest commit messages
+        id: commits
+        run: |
+          echo "Latest commits:"
+          git log --oneline -10
+
+  update-readme:
+    name: Update Changelog in README
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Check for CHANGELOG
+        run: |
+          if [ -f CHANGELOG.md ]; then
+            echo "CHANGELOG.md exists"
+          else
+            echo "No CHANGELOG.md found"
+            echo "Changelog is maintained manually in README.md"
+          fi

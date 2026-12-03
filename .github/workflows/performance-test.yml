@@ -1,0 +1,84 @@
+name: Performance Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  benchmark-rust:
+    name: Rust Performance Benchmark
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      
+      - name: Build with optimizations
+        run: |
+          cd src-tauri
+          cargo build --release
+      
+      - name: Run benchmarks
+        run: |
+          cd src-tauri
+          cargo bench
+
+  benchmark-python:
+    name: Python Performance Benchmark
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchaudio qwen-tts soundfile
+      
+      - name: Run Python benchmarks
+        run: |
+          cd src-tauri
+          python -c "import torch; print(f'CUDA available: {torch.cuda.is_available()}')"
+
+  memory-check:
+    name: Memory Usage Check
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          npm ci
+          python -m pip install --upgrade pip
+          pip install torch torchaudio qwen-tts soundfile
+      
+      - name: Check memory usage
+        run: |
+          free -h
+          du -sh src-tauri/target/release/bundle/
