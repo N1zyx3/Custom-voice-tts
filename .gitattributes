@@ -1,0 +1,7 @@
+# Линукс-специфичные файлы
+*.so filter=lfs diff=lfs
+*.dylib filter=lfs diff=lfs
+
+# Windows-специфичные файлы
+*.exe filter=lfs diff=lfs
+*.dll filter=lfs diff=lfs
