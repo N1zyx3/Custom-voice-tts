@@ -33,10 +33,16 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
       
-      - name: Install Python dependencies
+      - name: Install Linux dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install torch torchaudio qwen-tts soundfile
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev \
+                                  build-essential \
+                                  libssl-dev \
+                                  libgtk-3.0-dev
+      
+      - name: Install Node dependencies
+        run: npm ci
       
       - name: Build Tauri app
         run: npm run tauri build
