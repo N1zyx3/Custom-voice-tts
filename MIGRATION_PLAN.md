@@ -1,221 +1,52 @@
-# 📋 План Миграции на Tauri + Rust
+# Архитектура и история миграции
 
-## ✅ Выполненные Этапы
+Проект переведён с исходного Python-приложения на **Tauri 2 + Rust + Vue 3**.
 
-### 1. База Архитектуры ✓
-Создана полная структура проекта:
+## Текущая архитектура
+
 ```
-src-tauri/
-├── Cargo.toml              # Зависимости Rust (PyO3, Tauri, FFmpeg)
-├── build.rs                # Build script для Tauri
-└── src/
-    ├── main.rs             # Точка входа с настройкой плагинов
-    ├── lib.rs              # Python bridge модуль
-    ├── commands.rs         # Tauri API (synthesize, validate, export)
-    ├── audio_engine/       # Обработка аудио (нормализация, конвертация)
-    ├── voice_synthesis/    # Интеграция с Qwen3-TTS
-    └── custom_voice/       # Управление голосами и профилями
-```
-
-### 2. Frontend (Vue.js) ✓
-- `src/App.vue` - главный компонент с UI
-- `src/main.js` - инициализация приложения
-- `src/stores/voice-store.js` - Pinia store для состояния
-- `index.html` - HTML шаблон
-
-### 3. Python Bridge ✓
-`src-tauri/python_bridge.py` - скрипт для вызова Qwen3-TTS:
-- Автоматическая нормализация аудио через FFmpeg
-- Загрузка модели Qwen3-TTS на GPU/CPU
-- Генерация аудио волн
-
-### 4. Конфигурация ✓
-- `package.json` - обновлённые зависимости (Vue 3, Pinia)
-- `vite.config.js` - конфигурация с Vue плагином
-- `tauri.conf.json` - настройки Tauri приложения
-- `.gitignore` - игнор временных файлов
-
----
-
-## 🎯 Архитектура Приложения
-
-### Backend (Rust + PyO3)
-
-```mermaid
-graph TD
-    A[Vue Frontend] -->|Tauri Commands| B[Rust Backend]
-    B -->|PyO3 Bridge| C[Python Script]
-    C -->|Qwen3-TTS| D[GPU/CPU]
-    D -->|Audio WAV| B
-    B -->|Export| E[MP3/WAV File]
+Vue 3 (src/)
+  │  @tauri-apps/api invoke + plugin-dialog
+  ▼
+Rust / Tauri 2 (src-tauri/src/)
+  │  commands.rs
+  ├── audio_engine      — проверка форматов, FFmpeg-нормализация в 24 kHz mono WAV
+  ├── voice_synthesis   — запуск python_bridge.py и разбор JSON-ответа
+  └── custom_voice      — голосовые профили в app data directory
+  ▼
+Python (src-tauri/python_bridge.py)
+  │  Qwen3TTSModel.from_pretrained(...)
+  ▼
+Qwen3-TTS (CUDA или CPU)
 ```
 
-**Основные модули:**
+## Ключевые решения
 
-1. **audio_engine/** - обработка аудио
-   - `normalize_reference_audio()` - конвертация в 24kHz mono
-   - Валидация форматов (.wav, .mp3, etc.)
+- Tauri 2 и официальные плагины (`tauri-plugin-dialog`), без PyO3 и `ffmpeg-sys`.
+- Python вызывается отдельным процессом. Интерпретатор можно задать через
+  `CUSTOM_VOICE_TTS_PYTHON`.
+- Аудио нормализуется Rust-частью через `ffmpeg`, Python-мост получает готовый WAV.
+- Результат синтеза и профили хранятся в системных директориях приложения
+  (`app_cache_dir` и `app_data_dir`), а не в текущей рабочей директории.
+- Готовый WAV передаётся во frontend бинарно через `tauri::ipc::Response`.
 
-2. **voice_synthesis/** - синтез речи
-   - `ensure_model_loaded()` - загрузка модели из сети
-   - `generate_voice_clone()` - вызов Python скрипта
+## Основные команды Tauri
 
-3. **custom_voice/** - управление профилями
-   - Сохранение/загрузка голосов в JSON
-   - История проектов
+| Команда | Назначение |
+|---|---|
+| `get_supported_formats` | Список поддерживаемых аудиоформатов |
+| `validate_files` | Проверка аудио и референсного текста |
+| `synthesize` | Нормализация аудио и запуск Python-моста |
+| `read_audio` | Чтение WAV для воспроизведения в webview |
+| `save_project` / `load_projects` / `delete_project` | Управление профилями |
+| `export_audio` | Копирование WAV или конвертация через FFmpeg |
 
-4. **commands.rs** - Tauri API
-   - `synthesize()` - основной синтез
-   - `validate_files()` - проверка входных данных
-   - `export_audio()` - конвертация форматов
-
----
-
-## 📦 Зависимости
-
-### Rust (Cargo.toml)
-| Зависимость | Версия | Назначение |
-|------------|--------|-----------|
-| `tauri` | 1.5 | Tauri фреймворк |
-| `pyo3` | 0.21 | Python-Rust интеграция |
-| `ffmpeg-sys` | 6.0 | Кодирование аудио |
-| `tokio` | 1.35 | Асинхронность |
-| `serde` | 1.0 | Сериализация данных |
-
-### Frontend (package.json)
-- Vue 3.4+ - реактивный фреймворк
-- Pinia 2.1+ - state management
-- @vueuse/core - утилиты
-
----
-
-## 🚀 Команды для Запуска
+## Сборка
 
 ```bash
-# Режим разработки (hot reload)
+npm install
 npm run tauri:dev
-
-# Сборка для продакшена
 npm run tauri:build
-
-# Быстрая сборка Windows
-npm run tauri:build -- --target x86_64-pc-windows-msvc
 ```
 
----
-
-## 📋 Требования к Запуску
-
-### Обязательные
-- [x] Node.js v18+
-- [x] Rust toolchain
-- [x] Python 3.9+ с библиотеками:
-  ```bash
-  pip install torch torchaudio qwen-tts soundfile
-  ```
-- [x] FFmpeg в PATH
-
-### Опциональные (для ускорения)
-- NVIDIA GPU с CUDA для модели Qwen3-TTS
-- Без GPU: CPU режим (медленнее, но работает)
-
----
-
-## 🎨 Функционал GUI
-
-### Главная страница (одностраничное приложение)
-
-**Вкладки/секции:**
-
-1. **Синтез речи**
-   - Ввод текста для синтеза
-   - Выбор референсного аудио (.wav, .mp3, etc.)
-   - Ввод референсного текста
-   - Кнопка "Generate Voice" с прогресс-баром
-   - Предпрослушивание результата
-
-2. **Экспорт**
-   - MP3 (основной формат)
-   - WAV (без потерь)
-   - Другие форматы через FFmpeg
-
-3. **История проектов**
-   - Список сохранённых голосов
-   - Просмотр превью текста
-   - Дата создания проекта
-
----
-
-## 🔧 Технические Решения
-
-### Python-Rust Интеграция
-- **Решение**: PyO3 + subprocess для вызова Python скрипта
-- **Плюсы**: Быстрая реализация, использование готового кода
-- **Минусы**: Зависимость от Python окружения
-
-### Загрузка Модели
-- **Решение**: Автоматическая загрузка из сети при первом запуске
-- **Расположение**: `model_cache/` в директории приложения
-- **Размер**: ~1-2 GB (Qwen3-TTS 1.7B)
-
-### Обработка Аудио
-- Нормализация через FFmpeg: 24kHz, mono
-- Поддержка форматов: wav, mp3, flac, m4a, ogg, opus, aiff
-- Автоматическая конвертация на лету
-
----
-
-## 📊 План Дальнейших Работ
-
-### Этап 1: Тестирование (2-3 дня)
-- [ ] Проверить запуск `npm run tauri:dev`
-- [ ] Тестировать синтез с реальными файлами
-- [ ] Проверить экспорт MP3/WAV
-- [ ] Исправление багов
-
-### Этап 2: UI/UX Полировка (3-4 дня)
-- [ ] Добавить прогресс-бар для длительных задач
-- [ ] Улучшить визуальный стиль
-- [ ] Добавить уведомления об ошибках
-- [ ] Анимации переходов
-
-### Этап 3: Оптимизация (2-3 дня)
-- [ ] Кэширование модели между запусками
-- [ ] Оптимизация загрузки FFmpeg
-- [ ] Ускорение конвертации аудио
-- [ ] Мемори pooling для GPU
-
-### Этап 4: Платформы (опционально)
-- [ ] Сборка для macOS (Apple Silicon)
-- [ ] Сборка для Linux (Debian, Fedora)
-- [ ] Тестирование на разных системах
-
----
-
-## 🐛 Известные Ограничения
-
-1. **Python зависимости** - приложение требует установленного Python с torch
-2. **Размер приложения** - модель занимает ~1-2 GB
-3. **Первый запуск** - может занять время для загрузки модели и FFmpeg
-4. **CPU режим** - очень медленный без GPU (рекомендуется CUDA)
-
----
-
-## 📝 Следующие Шаги
-
-1. **Запустить разработку**: `npm run tauri:dev`
-2. **Проверить Python окружение**: `python python_bridge.py --help`
-3. **Тестировать синтез** с реальными файлами
-4. **Отладить баги** при необходимости
-
----
-
-## 📚 Ссылки
-
-- [Tauri Docs](https://tauri.app/v1/guides/)
-- [PyO3 Documentation](https://pyo3.rs/)
-- [Qwen3-TTS Model](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base)
-
----
-
-**Статус**: ✅ База создана, готова к тестированию
+GitHub Actions собирает Windows, macOS и Linux и публикует артефакты по тегам `v*`.

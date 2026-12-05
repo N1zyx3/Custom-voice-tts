@@ -3,66 +3,65 @@
 ## Шаг 1: Установка зависимостей
 
 ```bash
-# Установить Node.js зависимости
+# Node.js зависимости
 npm install
 
-# Проверить Python окружение (перейти в src-tauri)
-cd src-tauri
-python python_bridge.py --help
+# Python зависимости
+pip install torch torchaudio qwen-tts soundfile
+
+# Проверить Python-мост
+python src-tauri/python_bridge.py --help
 ```
 
-## Шаг 2: Запуск приложения
+FFmpeg должен быть доступен в `PATH`.
 
-### Режим разработки (рекомендуется для тестирования)
+## Шаг 2: Запуск приложения
 
 ```bash
 npm run tauri:dev
 ```
 
-Приложение запустится на порту `http://localhost:5173`
+Vite-сервер запускается на `http://localhost:5173`, окно Tauri открывается автоматически.
 
-### Сборка для продакшена
+### Сборка
 
 ```bash
-# Сборка Windows
-npm run tauri:build -- --target x86_64-pc-windows-msvc
-
-# Сборка macOS
-npm run tauri:build -- --target aarch64-apple-darwin
-
-# Сборка Linux  
-npm run tauri:build -- --target x86_64-unknown-linux-gnu
+# Для текущей платформы
+npm run tauri:build
 ```
 
-## Шаг 3: Использование приложения
+Установщики появятся в `src-tauri/target/release/bundle/`.
 
-1. Откройте приложение
-2. Введите текст для синтеза
-3. Выберите референсный аудио файл (.wav, .mp3, etc.)
-4. Введите текст, который был в референсном аудио
-5. Нажмите "Generate Voice"
-6. Подождите завершения синтеза (зависит от GPU/CPU)
-7. Воспроизведите результат или экспортируйте в MP3/WAV
+## Шаг 3: Использование
+
+1. Введите текст для синтеза.
+2. Нажмите **Choose audio file** и выберите референсный файл (`.wav`, `.mp3` и др.).
+3. Введите транскрипт референсного аудио.
+4. Нажмите **Generate Voice** и дождитесь завершения.
+5. Воспроизведите результат или экспортируйте его в WAV/MP3.
+6. При необходимости сохраните проект кнопкой **Save Project**.
 
 ## ⚙️ Требования
 
-- **Windows**: FFmpeg установлен в PATH
+- **Python 3.10+**: `torch`, `torchaudio`, `qwen-tts`, `soundfile`
+- **FFmpeg** в `PATH`
 - **GPU** (опционально): NVIDIA CUDA для ускорения
-- **Python 3.9+** с torch, torchaudio, qwen-tts, soundfile
+- **Rust stable** и системные зависимости Tauri
 
 ## 🐛 Отладка
 
 ```bash
-# Проверить FFmpeg
 ffmpeg -version
-
-# Проверить Python окружение
 python -c "import torch; print(torch.cuda.is_available())"
+python -c "import qwen_tts; print('ok')"
 
-# Сборка без hot reload для продакшена
-npm run tauri:build
+# Указать конкретный Python
+# Windows PowerShell
+$env:CUSTOM_VOICE_TTS_PYTHON = "C:\Python311\python.exe"
+# Linux/macOS
+export CUSTOM_VOICE_TTS_PYTHON=python3
 ```
 
-## 📚 Дополнительная информация
+## 📚 Документация
 
-Полная документация в `README.md`
+Полное описание — в `README.md`.
