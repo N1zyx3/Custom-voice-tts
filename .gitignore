@@ -6,10 +6,9 @@ __pycache__/
 .coverage
 
 # Tauri / Rust
-src-tauri/
+src-tauri/target/
 target/
-**/*.rs.lock
-Cargo.lock
+src-tauri/gen/schemas/
 
 # Build outputs
 build/
@@ -40,5 +39,7 @@ temp/
 tmp/
 input.txt
 output.wav
+
+# Local user data
 profiles/
 model_cache/
